@@ -24,9 +24,19 @@ export class ErreurHttp extends Error {
 //   - sinon renvoie le JSON de la réponse.
 //   Rappel (séance 3) : fetch ne lève PAS d'erreur sur un 404 ou un 500 !
 //
-// export async function obtenirJSON(url, options = {}) {
-//   …
-// }
+export async function obtenirJSON(url, options = {}) {
+  const reponse = await fetch(url, options);
+  if (!reponse.ok) {
+    const coprs = await reponse.json().catch(() => null);
+    throw new ErreurHttp(
+      reponse.status,
+      coprs?.erreur ?? `Erreur HTTP : ${reponse.status}`,
+      coprs?.details,
+    );
+  }
+
+  return reponse.json();
+}
 
 // ---------------------------------------------------------------------------
 // US-14 : envoyerJSON(url, donnees, options)
