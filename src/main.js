@@ -4,10 +4,12 @@
 
 import "./style.css";
 
+import { API, ErreurHttp, obtenirJSON,} from "./api/client.js";
 // Décommentez les imports au fur et à mesure des user stories :
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
 // import { plats } from "../donnees/menu.js";
-import { afficherPlats } from "./ui/carte.js";
+import { afficherChargement, afficherErreur, afficherPlats, effacerEtat } from "./ui/carte.js";
+// import { plats } from "../donnees/menu.js";
 // import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
@@ -26,14 +28,15 @@ import { afficherPlats } from "./ui/carte.js";
 // ---------------------------------------------------------------------------
 async function chargerCarte() {
     try {
-        //   afficher « Chargement… »
+        afficherChargement();
         //   afficher les plats            (US-06 : remplir aussi la liste des catégories)
-        const plats = await obtenirJSON(`${API}/plats`);
-        afficherPlats(plats);
+        //   chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
+        const listePlats = await obtenirJSON(`${API}/plats`);
+        afficherPlats(listePlats);
     } catch (erreur) {
-        //    afficher l'erreur avec un bouton « Réessayer » qui rappelle chargerCart
+        afficherErreur(erreur.message, chargerCarte);
     } finally {
-      //      chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
+        effacerEtat();
   }
 }
 

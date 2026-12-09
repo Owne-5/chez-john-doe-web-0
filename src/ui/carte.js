@@ -53,9 +53,30 @@ export function afficherPlats(plats, stocks = new Map()) {
 //     et un bouton « Réessayer » qui appelle la fonction reessayer au clic.
 //   - effacerEtat : vide zoneEtat et retire la classe "etat--erreur".
 //
-// export function afficherChargement() { … }
-// export function afficherErreur(message, reessayer) { … }
-// export function effacerEtat() { … }
+export function afficherChargement() {
+  zoneEtat.classList.remove("etat--erreur");
+  const p = document.createElement("p");
+  p.textContent = "Chargement…";
+  zoneEtat.replaceChildren(p);
+}
+
+export function afficherErreur(message, reessayer) {
+  zoneEtat.classList.add("etat--erreur");
+    const div = document.createElement("div");
+    div.innerHTML = `
+        <p>${message}</p>
+        <button>Réessayer</button>
+    `;
+    const bouton = div.querySelector("button");
+    bouton.addEventListener("click", reessayer);
+    zoneEtat.replaceChildren(div);
+}
+
+export function effacerEtat() {
+  if (!zoneEtat.classList.contains("etat--erreur")) {
+        zoneEtat.replaceChildren();
+    }
+}
 
 // ---------------------------------------------------------------------------
 // US-06 : remplirCategories(categories)
