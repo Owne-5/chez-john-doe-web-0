@@ -73,13 +73,16 @@ async function chargerStocks() {
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
-// let controleur = null;
+let controleur = null;
 uiCarte.champRecherche.addEventListener("input", async () => { 
 
   const texte = uiCarte.champRecherche.value.trim();
+  
+  if (controleur) {controleur.abort();}
+  controleur = new AbortController();
 
   if (texte.length >= 2) {
-    const {resultats}  = await obtenirJSON(`${API}/recherche?q=${encodeURIComponent(texte)}`,);
+    const {resultats}  = await obtenirJSON(`${API}/recherche?q=${encodeURIComponent(texte)}`,{ signal: controleur.signal });
     const ids = new Set(resultats.map((p) => p.id));
     const platsTrouves = plats.filter((p) => ids.has(p.id));
     uiCarte.zoneEtat.innerHTML = ""
