@@ -36,14 +36,50 @@ export function afficherPlats(plats, stocks = new Map()) {
     const { id, nom, categorie, prix } = plat;
     const li = document.createElement("li");
     li.classList.add("plat");
-    li.innerHTML = `
-        <h3 class="plat__nom">${nom}</h3>
-        <span class="plat__categorie">${categorie}</span>
-        <span class="plat__prix">${formaterPrix(prix)}</span>
-        <span class="plat__stock">…</span>
-        <button data-id="${id}">Ajouter</button> 
-        `;
+    const h3 = document.createElement("h3");
+    h3.className = "plat__nom";
+    h3.textContent = nom;
+
+    const spanCategorie = document.createElement("span");
+    spanCategorie.className = "plat__categorie";
+    spanCategorie.textContent = categorie;
+
+    const spanPrix = document.createElement("span");
+    spanPrix.className = "plat__prix";
+    spanPrix.textContent = formaterPrix(prix);
+
+    const spanStock = document.createElement("span");
+    spanStock.className = "plat__stock";
+    const quantite = stocks.get(id);
+    if (quantite === 0) {
+      spanStock.textContent = "Épuisé";
+      li.classList.add("plat--epuise");
+    } else if (!stocks.has(id)) {
+      spanStock.textContent = "";
+    } else if (quantite === undefined) {
+      spanStock.textContent = "Stock inconnu";
+    } else {
+      spanStock.textContent = `${quantite} disponibles`;
+    }
+
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.dataset.id = id;
+    bouton.textContent = "Ajouter";
+    bouton.disabled = quantite === 0;
+
+    li.append(h3, spanCategorie, spanPrix, spanStock, bouton);
+
+    // li.innerHTML = `
+    //     <h3 class="plat__nom">${nom}</h3>
+    //     <span class="plat__categorie">${categorie}</span>
+    //     <span class="plat__prix">${formaterPrix(prix)}</span>
+    //     <span class="plat__stock">…</span>
+    //     <button data-id="${id}">Ajouter</button> 
+    //     `;
+
     liste.appendChild(li);
+
   }
 }
 
