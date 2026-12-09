@@ -6,6 +6,8 @@ import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
+// import { plats } from "../donnees/menu.js";
+import { afficherPlats } from "./ui/carte.js";
 // import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
@@ -22,18 +24,18 @@ import "./style.css";
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
 // ---------------------------------------------------------------------------
-// async function chargerCarte() {
-//   afficher « Chargement… »
-//   try {
-//     plats = await obtenirJSON(`${API}/plats`);
-//     afficher les plats            (US-06 : remplir aussi la liste des catégories)
-//     chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
-//   } catch (erreur) {
-//     afficher l'erreur avec un bouton « Réessayer » qui rappelle chargerCarte
-//   } finally {
-//     …
-//   }
-// }
+async function chargerCarte() {
+    try {
+        //   afficher « Chargement… »
+        //   afficher les plats            (US-06 : remplir aussi la liste des catégories)
+        const plats = await obtenirJSON(`${API}/plats`);
+        afficherPlats(plats);
+    } catch (erreur) {
+        //    afficher l'erreur avec un bouton « Réessayer » qui rappelle chargerCart
+    } finally {
+      //      chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
+  }
+}
 
 // ---------------------------------------------------------------------------
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
@@ -85,5 +87,5 @@ import "./style.css";
 // ---------------------------------------------------------------------------
 // Démarrage
 // ---------------------------------------------------------------------------
-// chargerCarte();
+chargerCarte();
 // rafraichirPanier();
