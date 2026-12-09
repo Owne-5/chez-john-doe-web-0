@@ -35,4 +35,8 @@ export function filtrerParCategorie(plats, categorie) {
 //   Renvoie un NOUVEAU tableau : copiez avant de trier ([...plats] ou toSorted).
 //   Pour les noms : a.nom.localeCompare(b.nom).
 //
-// export function trierPlats(plats, critere) { … }
+export function trierPlats(plats, critere) {
+  if( critere === "prix-croissant") return [...plats].sort((a, b) => a.prix - b.prix);
+  if( critere === "prix-decroissant") return [...plats].sort((a, b) => b.prix - a.prix);
+  return [...plats].sort((a, b) => (a.nom).localeCompare(b.nom));
+}

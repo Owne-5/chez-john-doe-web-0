@@ -5,7 +5,7 @@
 import "./style.css";
 
 import { API, ErreurHttp, obtenirJSON } from "./api/client.js";
-import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
+import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // Décommentez les imports au fur et à mesure des user stories :
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
 // import { plats } from "../donnees/menu.js";
@@ -31,7 +31,6 @@ async function chargerCarte() {
   try {
     afficherChargement();
     //   chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
-    //   afficher les plats            (US-06 : remplir aussi la liste des catégories)
     const listePlats = await obtenirJSON(`${API}/plats`);
     afficherPlats(listePlats);
     const categorie = listerCategories(listePlats);
@@ -49,9 +48,9 @@ async function chargerCarte() {
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
   const critere = uiCarte.selectTri.value;
-  //   …filtrer, puis trier, puis afficher
   const filtre = filtrerParCategorie(plats, categorie);
-  afficherPlats(filtre);
+  const tri = trierPlats(filtre, critere)
+  afficherPlats(tri);
 }
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
 uiCarte.selectTri.addEventListener("change", rafraichirCarte);
