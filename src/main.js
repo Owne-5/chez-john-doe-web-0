@@ -4,16 +4,17 @@
 
 import "./style.css";
 
-import { API, ErreurHttp, obtenirJSON,} from "./api/client.js";
+import { API, ErreurHttp, obtenirJSON } from "./api/client.js";
+import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
 // Décommentez les imports au fur et à mesure des user stories :
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
 // import { plats } from "../donnees/menu.js";
-import { afficherChargement, afficherErreur, afficherPlats, effacerEtat } from "./ui/carte.js";
-// import { plats } from "../donnees/menu.js";
+import {afficherChargement, afficherErreur, afficherPlats, effacerEtat, remplirCategories } from "./ui/carte.js";
+import { plats } from "../donnees/menu.js";
 // import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
-// import * as uiCarte from "./ui/carte.js";
+import * as uiCarte from "./ui/carte.js";
 // import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
@@ -27,29 +28,33 @@ import { afficherChargement, afficherErreur, afficherPlats, effacerEtat } from "
 // US-04 et US-05 : charger la carte
 // ---------------------------------------------------------------------------
 async function chargerCarte() {
-    try {
-        afficherChargement();
-        //   afficher les plats            (US-06 : remplir aussi la liste des catégories)
-        //   chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
-        const listePlats = await obtenirJSON(`${API}/plats`);
-        afficherPlats(listePlats);
-    } catch (erreur) {
-        afficherErreur(erreur.message, chargerCarte);
-    } finally {
-        effacerEtat();
+  try {
+    afficherChargement();
+    //   chargerStocks();              (US-08 : sans await, la carte s'affiche tout de suite)
+    //   afficher les plats            (US-06 : remplir aussi la liste des catégories)
+    const listePlats = await obtenirJSON(`${API}/plats`);
+    afficherPlats(listePlats);
+    const categorie = listerCategories(listePlats);
+    remplirCategories(categorie);
+  } catch (erreur) {
+    afficherErreur(erreur.message, chargerCarte);
+  } finally {
+    effacerEtat();
   }
 }
 
 // ---------------------------------------------------------------------------
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
 // ---------------------------------------------------------------------------
-// function rafraichirCarte() {
-//   const categorie = uiCarte.selectCategorie.value;
-//   const critere = uiCarte.selectTri.value;
-//   …filtrer, puis trier, puis afficher
-// }
-// uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
-// uiCarte.selectTri.addEventListener("change", rafraichirCarte);
+function rafraichirCarte() {
+  const categorie = uiCarte.selectCategorie.value;
+  const critere = uiCarte.selectTri.value;
+  //   …filtrer, puis trier, puis afficher
+  const filtre = filtrerParCategorie(plats, categorie);
+  afficherPlats(filtre);
+}
+uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
+uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps

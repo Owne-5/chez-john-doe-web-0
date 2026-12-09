@@ -31,6 +31,7 @@ export const selectTri = document.querySelector("#tri");
 //     sinon              → texte « 12 disponibles »
 //
 export function afficherPlats(plats, stocks = new Map()) {
+  liste.innerHTML = "";
   for (const plat of plats) {
     const { id, nom, categorie, prix } = plat;
     const li = document.createElement("li");
@@ -62,25 +63,32 @@ export function afficherChargement() {
 
 export function afficherErreur(message, reessayer) {
   zoneEtat.classList.add("etat--erreur");
-    const div = document.createElement("div");
-    div.innerHTML = `
+  const div = document.createElement("div");
+  div.innerHTML = `
         <p>${message}</p>
         <button>Réessayer</button>
     `;
-    const bouton = div.querySelector("button");
-    bouton.addEventListener("click", reessayer);
-    zoneEtat.replaceChildren(div);
+  const bouton = div.querySelector("button");
+  bouton.addEventListener("click", reessayer);
+  zoneEtat.replaceChildren(div);
 }
 
 export function effacerEtat() {
   if (!zoneEtat.classList.contains("etat--erreur")) {
-        zoneEtat.replaceChildren();
-    }
+    zoneEtat.replaceChildren();
+  }
 }
 
 // ---------------------------------------------------------------------------
-// US-06 : remplirCategories(categories)
+// US-06 : remplirCategories(.)
 //   Ajoute une <option value="…"> par catégorie dans selectCategorie
 //   (l'option « Toutes les catégories » est déjà dans le HTML).
 //
-// export function remplirCategories(categories) { … }
+export function remplirCategories(categories) {
+  for (const categorie of categories) {
+    const option = document.createElement("option");
+    option.setAttribute("value", `${categorie}`);
+    option.innerHTML = categorie;
+    selectCategorie.appendChild(option);
+  }
+}
