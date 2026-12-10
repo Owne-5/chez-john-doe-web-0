@@ -37,12 +37,12 @@ const panier = creerPanier(chargerPanier());
 // ---------------------------------------------------------------------------
 async function chargerCarte() {
   try {
-    afficherChargement();
-    chargerStocks();              //(US-08 : sans await, la carte s'affiche tout de suite)
+    afficherChargement();           //(US-08 : sans await, la carte s'affiche tout de suite)
     const listePlats = await obtenirJSON(`${API}/plats`);
     afficherPlats(listePlats, stocks);
     const categorie = listerCategories(listePlats);
     remplirCategories(categorie);
+    chargerStocks();   
   } catch (erreur) {
     afficherErreur(erreur.message, chargerCarte);
   } finally {
