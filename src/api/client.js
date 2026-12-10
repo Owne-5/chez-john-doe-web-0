@@ -44,6 +44,11 @@ export async function obtenirJSON(url, options = {}) {
 //       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donnees)
 //   - réutilise obtenirJSON pour la gestion des erreurs.
 //
-// export async function envoyerJSON(url, donnees, options = {}) {
-//   …
-// }
+ export async function envoyerJSON(url, donnees, options = {}) {
+  return obtenirJSON(url, {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options.headers },
+    body: JSON.stringify(donnees),
+  });
+}

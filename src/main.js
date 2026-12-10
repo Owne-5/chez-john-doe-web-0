@@ -4,7 +4,7 @@
 
 import "./style.css";
 
-import { API, ErreurHttp, obtenirJSON } from "./api/client.js";
+import { API, ErreurHttp, obtenirJSON, envoyerJSON } from "./api/client.js";
 import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // Décommentez les imports au fur et à mesure des user stories :
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
@@ -150,10 +150,48 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : envoyer la commande
 // ---------------------------------------------------------------------------
-// uiPanier.formulaire.addEventListener("submit", async (evenement) => {
-//   evenement.preventDefault();
-//   …
-// });
+
+uiPanier.formulaire.addEventListener("submit", async (evenement) => {
+  evenement.preventDefault();
+
+  const client = new FormData(uiPanier.formulaire).get("client").trim();
+  const lignes = panier.lignes().map(({ id, quantite }) => ({
+    platId: id,
+    quantite,
+  }));
+
+  uiPanier.boutonCommander.disabled = true;
+  uiPanier.zoneMessage.replaceChildren();
+  uiPanier.zoneMessage.classList.remove("message--succes", "message--erreur");
+
+  try {
+    const commande = await envoyerJSON(`${API}/commandes`, { client, lignes });
+
+    uiPanier.afficherMessage(
+      `Commande n° ${commande.id} enregistrée`,
+      "succes",
+    );
+
+    panier.vider();
+    rafraichirPanier();
+    uiPanier.formulaire.reset();
+  } catch (erreur) {
+    if (erreur instanceof ErreurHttp && erreur.statut === 400) {
+      uiPanier.afficherMessage(
+        erreur.message,
+        "erreur",
+        erreur.details ?? [],
+      );
+    } else {
+      uiPanier.afficherMessage(
+        "Le restaurant ne répond pas, réessayez plus tard.",
+        "erreur",
+      );
+    }
+  } finally {
+    uiPanier.boutonCommander.disabled = false;
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Démarrage
