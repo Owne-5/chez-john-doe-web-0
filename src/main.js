@@ -17,12 +17,20 @@ import { plats } from "../donnees/menu.js";
 import * as uiCarte from "./ui/carte.js";
 // import * as uiPanier from "./ui/panier.js";
 
+// ➕ Ajout panier (US-11, US-12, US-13) : imports
+import { creerPanier } from "./metier/panier.js";
+import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
+import * as uiPanier from "./ui/panier.js";
+
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
 // let plats = [];              // la carte complète, telle que reçue du serveur
  let stocks = new Map();      // id → quantité (US-08)
 // const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+
+// ➕ Ajout panier (US-11 + US-13) : le panier est relu depuis localStorage au démarrage
+const panier = creerPanier(chargerPanier());
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -101,12 +109,43 @@ uiCarte.champRecherche.addEventListener("input", async () => {
 // ---------------------------------------------------------------------------
 // uiCarte.liste.addEventListener("click", (evenement) => { … });
 
+// ➕ Ajout panier (US-11)
+uiCarte.liste.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-id]");
+  if (!bouton) return;
+
+  const plat = plats.find((p) => p.id === bouton.dataset.id);
+  if (!plat) return;
+
+  panier.ajouter(plat);
+  console.log(panier.lignes()); // vérification provisoire (US-11)
+  rafraichirPanier();
+});
+
 // ---------------------------------------------------------------------------
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
 // US-13 : sauvegarder après chaque changement
 // ---------------------------------------------------------------------------
 // function rafraichirPanier() { … }
 // uiPanier.listeLignes.addEventListener("click", (evenement) => { … });
+
+// ➕ Ajout panier (US-12 + US-13)
+function rafraichirPanier() {
+  sauvegarderPanier(panier.lignes()); // US-13
+  uiPanier.afficherPanier(panier.lignes(), panier.total(), panier.nombreArticles());
+}
+
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-action]");
+  if (!bouton) return;
+
+  const { action, id } = bouton.dataset;
+  if (action === "plus") panier.changerQuantite(id, 1);
+  if (action === "moins") panier.changerQuantite(id, -1);
+  if (action === "supprimer") panier.retirer(id);
+
+  rafraichirPanier();
+});
 
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : envoyer la commande
@@ -121,3 +160,6 @@ uiCarte.champRecherche.addEventListener("input", async () => {
 // ---------------------------------------------------------------------------
 chargerCarte();
 // rafraichirPanier();
+
+// ➕ Ajout panier (US-12 + US-13) : affiche le panier restauré au démarrage
+rafraichirPanier();
