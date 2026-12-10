@@ -1,12 +1,12 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import legacy from "@vitejs/plugin-legacy";
 
-// https://vite.dev/config/
 export default defineConfig({
   devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
+    apply: "serve",
   },
   server: {
-    proxy:{"/api": "http://localhost:3000"},
+    proxy: { "/api": "http://localhost:3000" },
   },
-})
+  plugins: [legacy({ targets: ["defaults", "not IE 11"] })],
+});

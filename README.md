@@ -60,3 +60,7 @@ une requête annulée apparaît avec ⛔.
 | `GET /api/lent?ms=6000` | Répond après 6 s (bonus B-2) |
 
 Les prix sont en **francs CFA**.
+
+## Compatibilité avec les anciens navigateurs (US-17)
+
+Le plugin `@vitejs/plugin-legacy` utilise Babel pour transformer le JavaScript moderne en code compatible avec les navigateurs ciblés, et ajoute les polyfills nécessaires. Il produit des bundles de secours `*-legacy-*.js`, chargés par les navigateurs anciens selon les cibles définies dans `vite.config.js`.
