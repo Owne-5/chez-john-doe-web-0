@@ -38,5 +38,6 @@ export function filtrerParCategorie(plats, categorie) {
 export function trierPlats(plats, critere) {
   if( critere === "prix-croissant") return [...plats].sort((a, b) => a.prix - b.prix);
   if( critere === "prix-decroissant") return [...plats].sort((a, b) => b.prix - a.prix);
-  return [...plats].sort((a, b) => (a.nom).localeCompare(b.nom));
+  if( critere === "nom") return [...plats].sort((a, b) => (a.nom).localeCompare(b.nom));
+  return [...plats]
 }
