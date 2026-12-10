@@ -26,7 +26,7 @@ import * as uiPanier from "./ui/panier.js";
 // L'état de l'application
 // ---------------------------------------------------------------------------
 // let plats = [];              // la carte complète, telle que reçue du serveur
- let stocks = new Map();      // id → quantité (US-08)
+ const stocks = new Map();      // id → quantité (US-08)
 // const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ➕ Ajout panier (US-11 + US-13) : le panier est relu depuis localStorage au démarrage
