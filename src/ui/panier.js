@@ -1,5 +1,7 @@
 // L'affichage du panier et de la commande.
 
+import { formaterPrix } from "../metier/carte.js";
+
 // Les éléments de la page (voir index.html). (Fournis.)
 export const listeLignes = document.querySelector("#lignes-panier");
 export const zoneTotal = document.querySelector("#total-panier");
@@ -23,6 +25,46 @@ export const zoneMessage = document.querySelector("#message-commande");
 //   - Écrit le total dans zoneTotal (formaterPrix) et nombreArticles dans compteur.
 //
 // export function afficherPanier(lignes, total, nombreArticles) { … }
+
+function creerBouton(action, id, texte) {
+  const bouton = document.createElement("button");
+  bouton.className = "bouton-secondaire";
+  bouton.dataset.action = action;
+  bouton.dataset.id = id;
+  bouton.textContent = texte;
+  return bouton;
+}
+
+export function afficherPanier(lignes, total, nombreArticles) {
+  listeLignes.innerHTML = "";
+
+  for (const ligne of lignes) {
+    const { id, nom, quantite } = ligne;
+
+    const li = document.createElement("li");
+    li.className = "ligne";
+
+    const spanNom = document.createElement("span");
+    spanNom.className = "ligne__nom";
+    spanNom.textContent = nom;
+
+    const spanQuantite = document.createElement("span");
+    spanQuantite.className = "ligne__quantite";
+    spanQuantite.textContent = quantite;
+
+    li.append(
+      spanNom,
+      creerBouton("moins", id, "−"),
+      spanQuantite,
+      creerBouton("plus", id, "+"),
+      creerBouton("supprimer", id, "✕"),
+    );
+    listeLignes.appendChild(li);
+  }
+
+  zoneTotal.textContent = formaterPrix(total);
+  compteur.textContent = nombreArticles;
+}
 
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : afficherMessage(texte, type, details = [])
