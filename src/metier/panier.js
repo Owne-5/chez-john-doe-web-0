@@ -29,3 +29,49 @@
 //     …
 //   };
 // }
+
+export function creerPanier(lignesInitiales = []) {
+  const contenu = new Map(lignesInitiales.map((ligne) => [ligne.id, { ...ligne }]));
+
+  return {
+    // US-11
+    ajouter(plat) {
+      const { id, nom, prix } = plat;
+      const ligne = contenu.get(id);
+      if (ligne) {
+        contenu.set(id, { ...ligne, quantite: ligne.quantite + 1 });
+      } else {
+        contenu.set(id, { id, nom, prix, quantite: 1 });
+      }
+    },
+    lignes() {
+      return [...contenu.values()];
+    },
+
+    // US-12
+    changerQuantite(id, ecart) {
+      const ligne = contenu.get(id);
+      if (!ligne) return;
+      const quantite = ligne.quantite + ecart;
+      if (quantite <= 0) {
+        contenu.delete(id);
+      } else {
+        contenu.set(id, { ...ligne, quantite });
+      }
+    },
+    retirer(id) {
+      contenu.delete(id);
+    },
+    total() {
+      return [...contenu.values()].reduce((somme, { prix, quantite }) => somme + prix * quantite, 0);
+    },
+    nombreArticles() {
+      return [...contenu.values()].reduce((somme, { quantite }) => somme + quantite, 0);
+    },
+
+   
+    vider() {
+      contenu.clear();
+    },
+  };
+}
