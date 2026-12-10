@@ -82,24 +82,34 @@ async function chargerStocks() {
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
 let controleur = null;
-uiCarte.champRecherche.addEventListener("input", async () => { 
+uiCarte.champRecherche.addEventListener("input", async function recherche(){ 
 
   const texte = uiCarte.champRecherche.value.trim();
   
   if (controleur) {controleur.abort();}
   controleur = new AbortController();
-
-  if (texte.length >= 2) {
-    const {resultats}  = await obtenirJSON(`${API}/recherche?q=${encodeURIComponent(texte)}`,{ signal: controleur.signal });
-    const ids = new Set(resultats.map((p) => p.id));
-    const platsTrouves = plats.filter((p) => ids.has(p.id));
-    uiCarte.zoneEtat.innerHTML = ""
-    afficherPlats(platsTrouves, stocks);
-    if (ids.size === 0) return afficherErreur("Aucun plat trouvé")
-  } else if (texte.length === 0){
-    rafraichirCarte()
-    uiCarte.zoneEtat.innerHTML = ""
+ 
+  if (texte.length === 0){
+      rafraichirCarte()
+      uiCarte.zoneEtat.innerHTML = ""
   }
+  if (texte.length >= 2) {
+    try {
+      const {resultats}  = await obtenirJSON(`${API}/recherche?q=${encodeURIComponent(texte)}`,{ signal: controleur.signal });
+      const ids = new Set(resultats.map((p) => p.id));
+      const platsTrouves = plats.filter((p) => ids.has(p.id));
+      uiCarte.zoneEtat.innerHTML = ""
+      afficherPlats(platsTrouves, stocks);
+      if (ids.size === 0) {return afficherErreur("Aucun plat trouvé", recherche)
+      } 
+    }catch(erreur) {
+      if(erreur.name !== "AbortError"){
+        uiCarte.liste.innerHTML = ""
+        afficherErreur(erreur.message, recherche)
+      }   
+    }   
+  } 
+
  });
 
 // ---------------------------------------------------------------------------
